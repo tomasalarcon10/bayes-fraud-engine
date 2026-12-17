@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequential Bayes Fraud Engine</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<style>
+  :root { --ink:#1F2430; --muted:#5B6475; --grid:#E3E7EE; --teal:#00798C; --orange:#D9822B; --red:#B3412E; --bg:#F6F7F9; }
+  * { box-sizing:border-box; } body { margin:0; font-family: Calibri, "Segoe UI", Carlito, Arial, sans-serif; color:var(--ink); background:var(--bg); font-size:14px; }
+  header { padding:12px 22px; background:#fff; border-bottom:1px solid var(--grid); } header h1 { font-size:20px; margin:0; } .sub { color:var(--muted); font-size:13px; }
+  main { display:grid; grid-template-columns: 420px minmax(0,1fr) minmax(0,1fr); gap:14px; padding:14px 22px; max-width:1650px; margin:0 auto; }
+  .card { background:#fff; border:1px solid var(--grid); border-radius:10px; padding:12px 14px; margin-bottom:14px; } h3 { font-size:15px; margin:0 0 8px; }
+  label.ev { display:flex; gap:8px; align-items:center; padding:5px 0; border-bottom:1px solid #F0F2F5; } input[type=range] { width:100%; }
+  table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric: tabular-nums; } th { text-align:left; color:var(--muted); font-weight:600; border-bottom:1px solid var(--grid); padding:4px 6px; } td { padding:4px 6px; border-bottom:1px solid #F0F2F5; } td.n, th.n { text-align:right; }
+  .big { font-size:30px; font-weight:700; } .cm td { text-align:center; padding:10px; font-size:15px; } .cm .tp { background:#E6F2F4; } .cm .tn { background:#F3F4F7; } .cm .fp, .cm .fn { background:#FBEDEA; }
+  .kpis { display:grid; grid-template-columns: repeat(4,1fr); gap:8px; margin-top:8px; } .kpi { border:1px solid var(--grid); border-radius:8px; padding:5px 9px; } .kpi .l { font-size:11.5px; color:var(--muted); } .kpi .v { font-size:17px; font-weight:700; }
+  @media (max-width:1250px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><h1>Sequential Bayes fraud engine</h1><div class="sub">Each unusual event updates the probability that a card payment is fraud. Likelihoods estimated on January-April 2026; the confusion matrix counts May-June (Sparkov data, 341,704 payments).</div></header>
+<main>
+  <div>
+    <div class="card"><h3>1. What happened in this payment?</h3><div id="evs"></div>
+      <div style="margin-top:10px">Prior P(fraud): <b id="pv"></b> <span class="sub">(base rate in the training months is <span id="base"></span>)</span><input type="range" id="prior" min="-4" max="-0.7" step="any"></div></div>
+    <div class="card"><h3>2. Updating, event by event</h3><table id="steps"></table><div style="margin-top:10px">Posterior P(fraud | evidence) = <span class="big" id="post"></span></div></div>
+  </div>
+  <div>
+    <div class="card"><h3>Probability after each event</h3><div id="chart" style="height:300px"></div></div>
+    <div class="card"><h3>When should the bank block?</h3>
+      <div>Flag when the posterior is at least <b id="tv"></b> <input type="range" id="thr" min="-3" max="-0.005" step="any"></div>
+      <div class="sub">Expected-cost threshold: review costs USD <span id="rc"></span>, a missed fraud costs USD <span id="af"></span> on average, so flag above <span id="tc"></span>.</div>
+      <table class="cm" style="margin-top:8px"><tr><td></td><th style="text-align:center">Real fraud</th><th style="text-align:center">Legitimate</th></tr>
+        <tr><th>Flagged</th><td class="tp" id="tp"></td><td class="fp" id="fp"></td></tr><tr><th>Not flagged</th><td class="fn" id="fn"></td><td class="tn" id="tn"></td></tr></table>
+      <div class="kpis" id="kpis"></div></div>
+  </div>
+  <div>
+    <div class="card"><h3>Sensitivity and precision vs threshold</h3><div id="curve" style="height:300px"></div></div>
+    <div class="card"><h3>All 16 combinations</h3><div style="max-height:330px;overflow:auto"><table id="combos"></table></div></div>
+  </div>
+</main>
+<script>/*BAYES_JS*/</script>
+<script>
+const D = /*DATA*/null;
+const M = D.model, N = D.names;
+const pct = (x, d = 2) => (x * 100).toFixed(d) + "%";
+document.getElementById("evs").innerHTML = N.map((n, i) => `<label class="ev"><input type="checkbox" id="e${i}" ${i < 3 ? "checked" : ""}> <b>${n}</b>
+  <span class="sub" style="margin-left:auto">P(E|F) ${pct(M.p_given_fraud[i], 1)} · P(E|no F) ${pct(M.p_given_legit[i], 2)}</span></label>`).join("");
+document.getElementById("prior").value = Math.log10(M.prior);
+document.getElementById("thr").value = -0.30103;
+document.getElementById("base").textContent = pct(M.prior);
+document.getElementById("rc").textContent = D.review_cost.toFixed(0); document.getElementById("af").textContent = D.avg_fraud.toFixed(0); document.getElementById("tc").textContent = pct(D.t_cost);
+const font = { family: "Calibri, Carlito, Arial", size: 12 };
+function update() {
+  const e = [0, 1, 2, 3].map(i => document.getElementById("e" + i).checked ? 1 : 0);
+  const prior = Math.pow(10, +document.getElementById("prior").value), t = Math.pow(10, +document.getElementById("thr").value);
+  document.getElementById("pv").textContent = pct(prior); document.getElementById("tv").textContent = pct(t);
+  const s = BY.steps(M, e, prior);
+  let rows = `<tr><th>Step</th><th class="n">P(E|F)</th><th class="n">P(E|no F)</th><th class="n">Likelihood ratio</th><th class="n">P(F) after</th></tr><tr><td>Prior</td><td></td><td></td><td></td><td class="n">${pct(s[0])}</td></tr>`;
+  for (let i = 0; i < 4; i++) {
+    const a = e[i] ? M.p_given_fraud[i] : 1 - M.p_given_fraud[i], b = e[i] ? M.p_given_legit[i] : 1 - M.p_given_legit[i];
+    rows += `<tr><td>${e[i] ? "" : "No "}${N[i].toLowerCase()}</td><td class="n">${a.toFixed(4)}</td><td class="n">${b.toFixed(4)}</td><td class="n">${(a / b).toFixed(2)}</td><td class="n">${pct(s[i + 1])}</td></tr>`;
+  }
+  document.getElementById("steps").innerHTML = rows;
+  document.getElementById("post").textContent = pct(s[4]);
+  Plotly.react("chart", [{ x: ["Prior"].concat(N), y: s.map(x => x * 100), mode: "lines+markers+text", text: s.map(x => pct(x, 1)), textposition: "top center", line: { color: "#00798C", width: 2.5 }, marker: { size: 9, color: ["#1F2430"].concat(e.map(v => v ? "#B3412E" : "#9AA3B2")) } }],
+    { margin: { l: 50, r: 10, t: 10, b: 40 }, font, yaxis: { title: { text: "P(fraud) %" }, range: [0, 108], gridcolor: "#E3E7EE" }, showlegend: false }, { displayModeBar: false, responsive: true });
+  const cm = BY.confusion(D.combos_test, M, t, prior), r = BY.rates(cm);
+  ["tp", "fp", "fn", "tn"].forEach(k => document.getElementById(k).textContent = cm[k].toLocaleString("en-US"));
+  document.getElementById("kpis").innerHTML = [["Sensitivity", r.sensitivity], ["Specificity", r.specificity], ["Precision", r.precision], ["F1", r.f1]].map(([l, v]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${pct(v, 1)}</div></div>`).join("");
+  document.getElementById("combos").innerHTML = `<tr>${N.map(n => `<th>${n.split(" ")[0]}</th>`).join("")}<th class="n">Naive P(F)</th><th class="n">Observed (test)</th><th class="n">Payments</th></tr>` +
+    D.combos_test.map(c => ({ c, p: BY.posterior(M, c.slice(0, 4), prior) })).sort((a, b) => b.p - a.p).map(({ c, p }) => `<tr>${c.slice(0, 4).map(v => `<td>${v ? "✓" : ""}</td>`).join("")}<td class="n">${pct(p, 1)}</td><td class="n">${c[4] + c[5] ? pct(c[4] / (c[4] + c[5]), 1) : "–"}</td><td class="n">${(c[4] + c[5]).toLocaleString("en-US")}</td></tr>`).join("");
+  Plotly.react("curve", [{ x: D.curve.map(c => c.t * 100), y: D.curve.map(c => c.sensitivity * 100), mode: "lines", name: "Sensitivity", line: { color: "#00798C", width: 2.4 } },
+    { x: D.curve.map(c => c.t * 100), y: D.curve.map(c => c.precision * 100), mode: "lines", name: "Precision", line: { color: "#D9822B", width: 2.4 } },
+    { x: [t * 100, t * 100], y: [0, 100], mode: "lines", line: { color: "#1F2430", dash: "dot" }, showlegend: false }],
+    { margin: { l: 50, r: 10, t: 10, b: 40 }, font, xaxis: { type: "log", title: { text: "Threshold (%)" }, gridcolor: "#E3E7EE" }, yaxis: { range: [0, 102], gridcolor: "#E3E7EE" }, legend: { x: 0.02, y: 0.1 } }, { displayModeBar: false, responsive: true });
+}
+document.querySelectorAll("input").forEach(x => x.addEventListener("input", update));
+window.__set = (e, prior, t) => { e.forEach((v, i) => document.getElementById("e" + i).checked = !!v); document.getElementById("prior").value = Math.log10(prior); document.getElementById("thr").value = Math.log10(t); update();
+  return { post: document.getElementById("post").textContent, tp: document.getElementById("tp").textContent }; };
+update();
+</script>
+</body>
+</html>

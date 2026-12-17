@@ -1,0 +1,333 @@
+{
+  "data": {
+    "payments": 854750,
+    "cards": 1995,
+    "train": 513046,
+    "test": 341704,
+    "fraud_train": 12847,
+    "fraud_test": 5871
+  },
+  "model": {
+    "prior": 0.02504063963075436,
+    "n_fraud": 12847,
+    "n_legit": 500199,
+    "p_given_fraud": [
+      0.6184138843489766,
+      0.25488364853295975,
+      0.8480037356992762,
+      0.11977585804342751
+    ],
+    "p_given_legit": [
+      0.030547719816633713,
+      0.055705606346248805,
+      0.2306272878302922,
+      0.0007676913880619991
+    ]
+  },
+  "likelihoods": [
+    {
+      "event": "high_amount",
+      "name_es": "Monto alto",
+      "p_fraud": 0.6184138843489766,
+      "p_legit": 0.030547719816633713,
+      "lr_yes": 20.24419131971482,
+      "lr_no": 0.39361000376299965
+    },
+    {
+      "event": "far_from_home",
+      "name_es": "Lejos de casa",
+      "p_fraud": 0.25488364853295975,
+      "p_legit": 0.055705606346248805,
+      "lr_yes": 4.575547512196203,
+      "lr_no": 0.7890720907321784
+    },
+    {
+      "event": "odd_hour",
+      "name_es": "Hora at\u00edpica",
+      "p_fraud": 0.8480037356992762,
+      "p_legit": 0.2306272878302922,
+      "lr_yes": 3.6769444920294183,
+      "lr_no": 0.19755868891174883
+    },
+    {
+      "event": "new_device",
+      "name_es": "Dispositivo nuevo",
+      "p_fraud": 0.11977585804342751,
+      "p_legit": 0.0007676913880619991,
+      "lr_yes": 156.02084366974083,
+      "lr_no": 0.8809004016086278
+    }
+  ],
+  "avg_fraud_usd": 542.17227290418,
+  "review_cost_usd": 5.0,
+  "test": {
+    "half": {
+      "threshold": 0.5,
+      "tp": 3464,
+      "fp": 2153,
+      "fn": 2407,
+      "tn": 333680,
+      "sensitivity": 0.5900187361607904,
+      "specificity": 0.9935890755226556,
+      "precision": 0.6166993056791882,
+      "accuracy": 0.9866551167091986,
+      "f1": 0.6030640668523678
+    },
+    "cost": {
+      "threshold": 0.009137889925346405,
+      "tp": 5605,
+      "fp": 84555,
+      "fn": 266,
+      "tn": 251278,
+      "sensitivity": 0.9546925566343042,
+      "specificity": 0.7482230751593798,
+      "precision": 0.06216725820763088,
+      "accuracy": 0.751770538243626,
+      "f1": 0.11673313825743771
+    },
+    "roc_auc": 0.9425316204269619,
+    "pr_auc": 0.5133309913107634
+  },
+  "combos": [
+    {
+      "events": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "naive": 0.0013863157959908333,
+      "empirical_train": 0.0012653810470886306,
+      "n_train": 352463,
+      "test_fraud": 188,
+      "test_legit": 237243,
+      "empirical_test": 0.000791808988716722
+    },
+    {
+      "events": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "naive": 0.19735348399465646,
+      "empirical_train": 0.058394160583941604,
+      "n_train": 274,
+      "test_fraud": 6,
+      "test_legit": 0,
+      "empirical_test": 1.0
+    },
+    {
+      "events": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "naive": 0.025187026413087035,
+      "empirical_train": 0.0247211363405325,
+      "n_train": 108207,
+      "test_fraud": 1144,
+      "test_legit": 70526,
+      "empirical_test": 0.015962048276824334
+    },
+    {
+      "events": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "naive": 0.820668577316744,
+      "empirical_train": 0.587378640776699,
+      "n_train": 206,
+      "test_fraud": 46,
+      "test_legit": 0,
+      "empirical_test": 1.0
+    },
+    {
+      "events": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "naive": 0.007985626799506465,
+      "empirical_train": 0.011819654942331522,
+      "n_train": 20982,
+      "test_fraud": 78,
+      "test_legit": 14035,
+      "empirical_test": 0.005526819244668036
+    },
+    {
+      "events": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "naive": 0.5877583050437614,
+      "empirical_train": 0.1,
+      "n_train": 10,
+      "test_fraud": 0,
+      "test_legit": 0,
+      "empirical_test": null
+    },
+    {
+      "events": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "naive": 0.13030183648620475,
+      "empirical_train": 0.18073861411979641,
+      "n_train": 7663,
+      "test_fraud": 526,
+      "test_legit": 4130,
+      "empirical_test": 0.1129725085910653
+    },
+    {
+      "events": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "naive": 0.9636840932105799,
+      "empirical_train": 0.5882352941176471,
+      "n_train": 17,
+      "test_fraud": 3,
+      "test_legit": 0,
+      "empirical_test": 1.0
+    },
+    {
+      "events": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "naive": 0.06664188485698447,
+      "empirical_train": 0.06041736788959946,
+      "n_train": 11884,
+      "test_fraud": 361,
+      "test_legit": 7300,
+      "empirical_test": 0.04712178566766741
+    },
+    {
+      "events": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "naive": 0.926718702577925,
+      "empirical_train": 0.9450171821305842,
+      "n_train": 291,
+      "test_fraud": 116,
+      "test_legit": 0,
+      "empirical_test": 1.0
+    },
+    {
+      "events": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "naive": 0.5706113822031392,
+      "empirical_train": 0.5693691310673191,
+      "n_train": 7561,
+      "test_fraud": 2153,
+      "test_legit": 2041,
+      "empirical_test": 0.5133524082021936
+    },
+    {
+      "events": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "naive": 0.9957692923781772,
+      "empirical_train": 0.9941348973607038,
+      "n_train": 1023,
+      "test_fraud": 496,
+      "test_legit": 0,
+      "empirical_test": 1.0
+    },
+    {
+      "events": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "naive": 0.29279834567446184,
+      "empirical_train": 0.26887871853546913,
+      "n_train": 874,
+      "test_fraud": 104,
+      "test_legit": 446,
+      "empirical_test": 0.1890909090909091
+    },
+    {
+      "events": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "naive": 0.9865464660034088,
+      "empirical_train": 0.9285714285714286,
+      "n_train": 14,
+      "test_fraud": 8,
+      "test_legit": 0,
+      "empirical_test": 1.0
+    },
+    {
+      "events": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "naive": 0.8851337105422231,
+      "empirical_train": 0.8698859825620389,
+      "n_train": 1491,
+      "test_fraud": 613,
+      "test_legit": 112,
+      "empirical_test": 0.8455172413793104
+    },
+    {
+      "events": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "naive": 0.9992678335832469,
+      "empirical_train": 0.9883720930232558,
+      "n_train": 86,
+      "test_fraud": 29,
+      "test_legit": 0,
+      "empirical_test": 1.0
+    }
+  ],
+  "independence_gap_weighted": 0.0015459110022106716,
+  "example": {
+    "events": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "steps": [
+      0.02504063963075436,
+      0.3420824579778125,
+      0.7040582754974796,
+      0.8974107644795607,
+      0.8851337105422231
+    ]
+  }
+}
